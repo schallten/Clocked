@@ -12,8 +12,8 @@ import {
   debugProject,
   fetchTemplates,
   generateProject,
-  simulateProject,
 } from "@/lib/api";
+import { runSimulation, type SimEngine } from "@/sim";
 import type {
   BlockSpec,
   ProjectBundle,
@@ -56,6 +56,7 @@ export default function HomePage() {
   const [debugging, setDebugging] = useState(false);
 
   const [report, setReport] = useState<SimulationReport | null>(null);
+  const [simEngine, setSimEngine] = useState<SimEngine | null>(null);
   const [timePs, setTimePs] = useState(0);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [selectedSignal, setSelectedSignal] = useState<string | null>(null);
@@ -81,6 +82,7 @@ export default function HomePage() {
 
   const resetRunState = useCallback(() => {
     setReport(null);
+    setSimEngine(null);
     setTimePs(0);
     setSelectedBlockId(null);
     setSelectedSignal(null);
@@ -110,13 +112,14 @@ export default function HomePage() {
     setSimulating(true);
     setSimulationError(null);
     try {
-      const result = await simulateProject({
+      const result = await runSimulation({
         verilog: bundle.verilog,
         testbench: bundle.testbench,
         assembly: bundle.assembly,
-        mem_hex: bundle.mem_hex,
+        memHex: bundle.mem_hex,
       });
-      setReport(result);
+      setReport(result.report);
+      setSimEngine(result.engine);
       setTimePs(0);
       setSelectedBlockId(null);
       setSelectedSignal(null);
@@ -154,6 +157,7 @@ export default function HomePage() {
         testbench: result.testbench,
       });
       setReport(result.report);
+      setSimEngine("backend");
       setDebugHistory((history) => [...history, ...result.history]);
       setDebugExplanation(result.explanation);
       setTimePs(0);
@@ -290,6 +294,7 @@ export default function HomePage() {
         <SimPanel
           bundle={bundle}
           report={report}
+          engine={simEngine}
           simulating={simulating}
           onSimulate={handleSimulate}
           debugging={debugging}

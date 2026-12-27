@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import ChipDiagram from "@/components/ChipDiagram";
+import type { SimEngine } from "@/sim";
 import {
   allChangeTimes,
   clockPeriod,
@@ -23,6 +24,7 @@ type SimTab = "chip" | "waves" | "state" | "logs";
 interface SimPanelProps {
   bundle: ProjectBundle | null;
   report: SimulationReport | null;
+  engine: SimEngine | null;
   simulating: boolean;
   onSimulate: () => void;
   debugging: boolean;
@@ -311,6 +313,7 @@ function StateView({ report, timePs, assertions }: StateViewProps) {
 export default function SimPanel({
   bundle,
   report,
+  engine,
   simulating,
   onSimulate,
   debugging,
@@ -416,7 +419,9 @@ export default function SimPanel({
   return (
     <section className="panel sim-panel">
       <div className="panel-header">
-        <span className="label">SIMULATION</span>
+        <span className="label">
+          SIMULATION{engine ? ` · ${engine === "browser" ? "WASM" : "DOCKER"}` : ""}
+        </span>
         <button
           type="button"
           className="btn btn-primary btn-small"
