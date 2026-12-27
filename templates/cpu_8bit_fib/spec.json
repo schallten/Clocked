@@ -1,0 +1,55 @@
+{
+  "module_name": "cpu_8bit",
+  "clock": { "name": "clk", "active_edge": "posedge", "freq_hz": 100000000 },
+  "reset": { "name": "rst_n", "active_low": true },
+  "ports": [
+    { "name": "pc", "direction": "output", "width": 8 },
+    { "name": "acc", "direction": "output", "width": 8 },
+    { "name": "r0", "direction": "output", "width": 8 },
+    { "name": "r1", "direction": "output", "width": 8 },
+    { "name": "r2", "direction": "output", "width": 8 },
+    { "name": "r3", "direction": "output", "width": 8 },
+    { "name": "z_flag", "direction": "output", "width": 1 },
+    { "name": "c_flag", "direction": "output", "width": 1 },
+    { "name": "halted", "direction": "output", "width": 1 }
+  ],
+  "parameters": [],
+  "memory_or_isa": {
+    "registers": ["R0", "R1", "R2", "R3", "ACC"],
+    "memory_depth": 256,
+    "opcodes": [
+      "NOP",
+      "LDI Rd, imm",
+      "ADD Rd",
+      "SUB Rd",
+      "LOAD [addr]",
+      "STORE [addr]",
+      "JMP addr",
+      "JZ addr",
+      "HLT",
+      "MOV Rd, Rs"
+    ]
+  },
+  "blocks": [
+    { "id": "pc", "label": "PROGRAM COUNTER", "kind": "counter", "signals": ["pc"] },
+    { "id": "mem", "label": "MEMORY 256B", "kind": "memory", "signals": ["instr_op", "instr_arg"] },
+    { "id": "alu", "label": "ALU", "kind": "alu", "signals": ["acc", "add_result", "sub_result"] },
+    { "id": "regs", "label": "REGISTERS", "kind": "register", "signals": ["r0", "r1", "r2", "r3"] },
+    { "id": "ctrl", "label": "DECODER / CONTROL", "kind": "cpu", "signals": ["halted", "z_flag", "c_flag"] }
+  ],
+  "connections": [
+    { "from": "pc", "to": "mem", "label": "addr" },
+    { "from": "mem", "to": "ctrl", "label": "instr" },
+    { "from": "ctrl", "to": "pc", "label": "next_pc" },
+    { "from": "ctrl", "to": "alu", "label": "opcode" },
+    { "from": "regs", "to": "alu", "label": "Rd" },
+    { "from": "alu", "to": "mem", "label": "store" }
+  ],
+  "assertions": [
+    "CPU halts within 2000 clock cycles",
+    "R0 holds fib(9) = 34 after halt",
+    "R1 holds fib(10) = 55 after halt",
+    "ACC holds 55 after halt",
+    "mem[0x80] holds 55 after halt"
+  ]
+}

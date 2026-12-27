@@ -121,3 +121,48 @@ class DebugPatch(BaseModel):
     target_file: Literal["design.v", "program.asm", "tb.v"]
     updated_content: str
     explanation: str
+
+
+class GenerateRequest(BaseModel):
+    """Body of `POST /api/generate`."""
+
+    prompt: str = Field(min_length=3)
+
+
+class SimulateRequest(BaseModel):
+    """Body of `POST /api/simulate`."""
+
+    verilog: str = Field(min_length=1)
+    testbench: str = Field(min_length=1)
+    assembly: str | None = None
+    mem_hex: str | None = None
+
+
+class DebugRequest(BaseModel):
+    """Body of `POST /api/debug`."""
+
+    verilog: str = Field(min_length=1)
+    testbench: str = Field(min_length=1)
+    assembly: str | None = None
+    mem_hex: str | None = None
+    report: SimulationReport
+    prompt: str = ""
+    spec: HardwareSpec | None = None
+    auto_fix: bool = False
+    max_fixes: int = Field(default=3, ge=1, le=5)
+
+
+class DebugResponse(BaseModel):
+    """Result of one debug run: last patch, new files and new report."""
+
+    patched: bool
+    fixed: bool
+    attempts: int
+    patch: DebugPatch | None = None
+    explanation: str = ""
+    report: SimulationReport
+    verilog: str
+    testbench: str
+    assembly: str | None = None
+    mem_hex: str | None = None
+    history: list[str] = Field(default_factory=list)

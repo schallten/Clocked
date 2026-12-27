@@ -1,0 +1,29 @@
+{
+  "module_name": "counter_alu",
+  "clock": { "name": "clk", "active_edge": "posedge", "freq_hz": 100000000 },
+  "reset": { "name": "rst_n", "active_low": true },
+  "ports": [
+    { "name": "a", "direction": "input", "width": 4 },
+    { "name": "b", "direction": "input", "width": 4 },
+    { "name": "sub", "direction": "input", "width": 1 },
+    { "name": "alu_out", "direction": "output", "width": 5 },
+    { "name": "count", "direction": "output", "width": 4 },
+    { "name": "zero", "direction": "output", "width": 1 }
+  ],
+  "parameters": [],
+  "memory_or_isa": null,
+  "blocks": [
+    { "id": "alu", "label": "ALU", "kind": "alu", "signals": ["alu_out", "zero"] },
+    { "id": "counter", "label": "COUNTER", "kind": "counter", "signals": ["count"] }
+  ],
+  "connections": [
+    { "from": "alu", "to": "counter", "label": "flags" }
+  ],
+  "assertions": [
+    "count is 5 after 5 clocks following reset",
+    "3 + 4 = 7 with sub=0",
+    "7 - 2 = 5 with sub=1",
+    "6 - 6 = 0 sets the zero flag",
+    "count wraps from 15 to 0"
+  ]
+}

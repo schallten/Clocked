@@ -1,0 +1,24 @@
+{
+  "module_name": "led_blinker",
+  "clock": { "name": "clk", "active_edge": "posedge", "freq_hz": 1000 },
+  "reset": { "name": "rst_n", "active_low": true },
+  "ports": [
+    { "name": "led", "direction": "output", "width": 1 }
+  ],
+  "parameters": [
+    { "name": "CLK_DIV", "default": 4 }
+  ],
+  "memory_or_isa": null,
+  "blocks": [
+    { "id": "clkdiv", "label": "CLK DIVIDER", "kind": "timer", "signals": ["count"] },
+    { "id": "led", "label": "LED OUTPUT", "kind": "gpio", "signals": ["led"] }
+  ],
+  "connections": [
+    { "from": "clkdiv", "to": "led", "label": "toggle" }
+  ],
+  "assertions": [
+    "led is 0 during reset",
+    "led is 1 after CLK_DIV clock cycles following reset release",
+    "led turns off after the next CLK_DIV cycles and on again after the next CLK_DIV cycles"
+  ]
+}
